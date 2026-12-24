@@ -2,6 +2,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { api } from '../api'
 import ImageUploader from '../components/ImageUploader.vue'
+import ResumeUploader from '../components/ResumeUploader.vue'
 import type { ProfilePayload } from '../types'
 
 const form = reactive<ProfilePayload>({
@@ -12,6 +13,7 @@ const form = reactive<ProfilePayload>({
   location: '',
   email: '',
   github_url: '',
+  resume_url: '',
   quote: '',
   quote_author: '',
 })
@@ -31,6 +33,7 @@ onMounted(async () => {
     form.location = profile.location
     form.email = profile.email
     form.github_url = profile.github_url
+    form.resume_url = profile.resume_url
     form.quote = profile.quote
     form.quote_author = profile.quote_author
   } catch (e) {
@@ -104,6 +107,8 @@ async function save() {
         <span>GitHub 链接</span>
         <input v-model="form.github_url" type="text" maxlength="300" placeholder="https://github.com/your-name" />
       </label>
+
+      <ResumeUploader v-model="form.resume_url" />
 
       <label class="field">
         <span>个人简介</span>

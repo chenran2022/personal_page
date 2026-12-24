@@ -124,7 +124,7 @@ export const api = {
     request<Hobby>(`/api/admin/hobbies/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
   deleteHobby: (id: number) => request<void>(`/api/admin/hobbies/${id}`, { method: 'DELETE' }),
 
-  uploadImage: (file: File) => {
+  uploadFile: (file: File) => {
     const form = new FormData()
     form.append('file', file)
     return request<{ url: string }>('/api/admin/uploads', { method: 'POST', body: form })

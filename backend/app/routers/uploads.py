@@ -16,8 +16,9 @@ ALLOWED_TYPES = {
     "image/png": ("png", b"\x89PNG\r\n\x1a\n"),
     "image/gif": ("gif", b"GIF8"),
     "image/webp": ("webp", b"RIFF"),
+    "application/pdf": ("pdf", b"%PDF-"),
 }
-SAFE_NAME = re.compile(r"^[a-f0-9]{32}\.(jpg|png|gif|webp)$")
+SAFE_NAME = re.compile(r"^[a-f0-9]{32}\.(jpg|png|gif|webp|pdf)$")
 
 
 def upload_root() -> Path:
@@ -27,7 +28,7 @@ def upload_root() -> Path:
 
 
 @router.post("", response_model=UploadOut, status_code=status.HTTP_201_CREATED)
-async def upload_image(
+async def upload_file(
     file: UploadFile = File(...),
     _: str = Depends(get_current_admin),
 ) -> UploadOut:
@@ -35,7 +36,7 @@ async def upload_image(
     if content_type not in ALLOWED_TYPES:
         raise HTTPException(
             status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
-            detail="仅支持 JPG、PNG、GIF、WebP 图片",
+            detail="仅支持 JPG、PNG、GIF、WebP 图片或 PDF 文件",
         )
 
     max_bytes = settings.max_upload_mb * 1024 * 1024
@@ -45,7 +46,7 @@ async def upload_image(
     if len(content) > max_bytes:
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail=f"图片不能超过 {settings.max_upload_mb}MB",
+            detail=f"文件不能超过 {settings.max_upload_mb}MB",
         )
 
     ext, magic = ALLOWED_TYPES[content_type]

@@ -40,6 +40,7 @@ class ProfileOut(BaseModel):
     location: str
     email: str
     github_url: str
+    resume_url: str
     quote: str
     quote_author: str
     updated_at: datetime
@@ -53,6 +54,7 @@ class ProfileUpdate(BaseModel):
     location: str | None = Field(default=None, max_length=120)
     email: str | None = Field(default=None, max_length=200)
     github_url: str | None = Field(default=None, max_length=300)
+    resume_url: str | None = Field(default=None, max_length=500)
     quote: str | None = Field(default=None, max_length=300)
     quote_author: str | None = Field(default=None, max_length=120)
 

@@ -9,6 +9,7 @@ export interface Profile {
   location: string
   email: string
   github_url: string
+  resume_url: string
   quote: string
   quote_author: string
   updated_at: string
@@ -102,6 +103,7 @@ export interface ProfilePayload {
   location: string
   email: string
   github_url: string
+  resume_url: string
   quote: string
   quote_author: string
 }

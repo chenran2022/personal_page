@@ -37,7 +37,7 @@ async function onFileChange(event: Event) {
   }
   uploading.value = true
   try {
-    const result = await api.uploadImage(file)
+    const result = await api.uploadFile(file)
     emit('update:modelValue', result.url)
   } catch (e) {
     error.value = e instanceof Error ? e.message : '上传失败，请重试'

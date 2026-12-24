@@ -23,6 +23,7 @@ class Profile(Base):
     location: Mapped[str] = mapped_column(String(120), default="")
     email: Mapped[str] = mapped_column(String(200), default="")
     github_url: Mapped[str] = mapped_column(String(300), default="")
+    resume_url: Mapped[str] = mapped_column(String(500), default="")
     quote: Mapped[str] = mapped_column(String(300), default="")
     quote_author: Mapped[str] = mapped_column(String(120), default="")
     updated_at: Mapped[datetime] = mapped_column(

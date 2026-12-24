@@ -37,6 +37,8 @@ const contacts = computed(() => {
 
 const displayName = computed(() => profile.value?.name?.trim() || '陈冉')
 const tagline = computed(() => profile.value?.tagline?.trim() || '')
+const resumeUrl = computed(() => profile.value?.resume_url?.trim() || '')
+const resumeFileName = computed(() => `${displayName.value}-简历.pdf`)
 
 function itemTags(item: ResumeItem): string[] {
   return item.tags ?? []
@@ -79,13 +81,33 @@ onMounted(async () => {
       </div>
     </div>
 
+    <div v-if="resumeUrl" class="resume-doc card">
+      <div class="doc-info">
+        <span class="doc-badge" aria-hidden="true">PDF</span>
+        <div>
+          <strong>{{ displayName }} · 简历</strong>
+          <span>在线预览或下载完整版 PDF 简历</span>
+        </div>
+      </div>
+      <div class="doc-actions">
+        <a :href="resumeUrl" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
+          在线预览 ↗
+        </a>
+        <a :href="resumeUrl" :download="resumeFileName" class="btn btn-primary btn-sm">下载简历 ↓</a>
+      </div>
+    </div>
+
     <p v-if="loading" class="state-note">正在整理简历…</p>
     <div v-else-if="error" class="alert error">{{ error }}</div>
     <EmptyState
       v-else-if="!hasAny"
       icon="▣"
-      title="简历还在整理中"
-      text="经历、项目和技能马上就会更新到这里，稍后再来看看吧。"
+      :title="resumeUrl ? '详细版请看上方 PDF 简历' : '简历还在整理中'"
+      :text="
+        resumeUrl
+          ? '经历、项目和技能条目还在整理中，完整内容可以先通过上方 PDF 查看。'
+          : '经历、项目和技能马上就会更新到这里，稍后再来看看吧。'
+      "
     />
 
     <div v-else class="resume-layout" :class="{ single: !skills.length }">
@@ -198,6 +220,60 @@ onMounted(async () => {
 
 a.contact-chip:hover {
   background: #e9dcf7;
+}
+
+.resume-doc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 20px 24px;
+  margin-bottom: 30px;
+  background: linear-gradient(120deg, #fff6fa, #f4ecfb);
+}
+
+.doc-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.doc-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 52px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #f08b9d, #8a6bc1);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.doc-info div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.doc-info strong {
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.doc-info span {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.doc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .contact-chip i {
