@@ -74,6 +74,7 @@ export interface ResumeData {
 
 export interface Hobby {
   id: number
+  parent_id: number | null
   title: string
   category: string
   description: string
@@ -87,6 +88,7 @@ export interface Hobby {
 
 export interface HobbyPayload {
   title: string
+  parent_id: number | null
   category: string
   description: string
   emoji: string
