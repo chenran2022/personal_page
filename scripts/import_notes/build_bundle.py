@@ -200,25 +200,11 @@ NOTES: list[dict] = [
         "summary": "视觉与电控组考核复习资料（PDF）。",
     },
     {
-        "source": "opencv/视觉电控无敌爆炸大考核V1.1.pdf",
-        "title": "视觉电控考核资料 V1.1",
-        "category": "OpenCV 视觉",
-        "tags": ["RoboMaster", "视觉", "电控"],
-        "summary": "视觉与电控组考核复习资料 V1.1（PDF）。",
-    },
-    {
         "source": "opencv/2024RM视觉技术文档.docx",
         "title": "2024 RoboMaster 视觉技术文档",
         "category": "OpenCV 视觉",
         "tags": ["RoboMaster", "视觉", "调试"],
         "summary": "2024 赛季视觉组调试经验与技术文档（Word）。",
-    },
-    {
-        "source": "opencv/Doc1.docx",
-        "title": "计算机硬件基础：CPU 与存储器",
-        "category": "OpenCV 视觉",
-        "tags": ["计算机基础", "硬件"],
-        "summary": "CPU、存储器等计算机硬件基础知识整理（Word）。",
     },
     {
         "source": "opencv/大一c++ (1).docx",
