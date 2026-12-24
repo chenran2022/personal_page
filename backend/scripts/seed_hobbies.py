@@ -25,7 +25,7 @@ GROUPS = [
         "description": "从枪战到开放世界，喜欢在不一样的世界里待一会儿。",
         "sort_order": 2,
         "children": [
-            {"title": "CF", "emoji": "🎯", "sort_order": 1},
+            {"title": "穿越火线", "emoji": "🎯", "sort_order": 1},
             {"title": "原神", "emoji": "⚔️", "sort_order": 2},
             {"title": "崩铁", "emoji": "🚂", "sort_order": 3},
             {"title": "明日方舟", "emoji": "🛡️", "sort_order": 4},
