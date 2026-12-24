@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { api } from '../api'
+import MusicToggle from '../components/MusicToggle.vue'
 import type { Hobby, NoteSummary, Post, Profile, ResumeData } from '../types'
 import { externalUrl } from '../utils'
 
@@ -198,6 +199,8 @@ onMounted(async () => {
         <cite>{{ quoteAuthor }}</cite>
       </blockquote>
     </section>
+
+    <MusicToggle />
   </main>
 </template>
 
