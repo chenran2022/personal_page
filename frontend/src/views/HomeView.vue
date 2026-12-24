@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { api } from '../api'
-import type { Hobby, Post, Profile, ResumeData } from '../types'
+import type { Hobby, NoteSummary, Post, Profile, ResumeData } from '../types'
 import { externalUrl } from '../utils'
 
 const profile = ref<Profile | null>(null)
 const posts = ref<Post[]>([])
 const resume = ref<ResumeData | null>(null)
 const hobbies = ref<Hobby[]>([])
+const notes = ref<NoteSummary[]>([])
 
 const displayName = computed(() => profile.value?.name?.trim() || '陈冉')
 const tagline = computed(() => profile.value?.tagline?.trim() || '记录生活，探索兴趣，持续创造。')
@@ -45,6 +46,15 @@ const exploreCards = computed(() => [
     tone: 'pink',
   },
   {
+    icon: '✎',
+    kicker: 'STUDY NOTES',
+    title: '学习笔记',
+    text: '把学过的知识整理成可以回看的地图。',
+    to: '/notes',
+    meta: notes.value.length ? `${notes.value.length} 篇笔记` : '等待第一笔',
+    tone: 'mint',
+  },
+  {
     icon: '♫',
     kicker: 'INTERESTS',
     title: '兴趣档案',
@@ -66,16 +76,18 @@ const contacts = computed(() => {
 })
 
 onMounted(async () => {
-  const [profileResult, postsResult, resumeResult, hobbiesResult] = await Promise.allSettled([
+  const [profileResult, postsResult, resumeResult, hobbiesResult, notesResult] = await Promise.allSettled([
     api.getProfile(),
     api.getPosts(),
     api.getResume(),
     api.getHobbies(),
+    api.getNotes(),
   ])
   if (profileResult.status === 'fulfilled') profile.value = profileResult.value
   if (postsResult.status === 'fulfilled') posts.value = postsResult.value
   if (resumeResult.status === 'fulfilled') resume.value = resumeResult.value
   if (hobbiesResult.status === 'fulfilled') hobbies.value = hobbiesResult.value
+  if (notesResult.status === 'fulfilled') notes.value = notesResult.value
 })
 </script>
 
@@ -128,7 +140,7 @@ onMounted(async () => {
       <div class="section-head">
         <div>
           <p class="eyebrow">EXPLORE</p>
-          <h2>这里有我的三个小角落</h2>
+          <h2>这里有我的四个小角落</h2>
         </div>
         <p class="section-note">慢慢看，不着急。</p>
       </div>
@@ -417,8 +429,8 @@ onMounted(async () => {
 
 .explore-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
 }
 
 .explore-card {
@@ -452,6 +464,10 @@ onMounted(async () => {
 
 .explore-card.tone-peach::after {
   background: #ffe9d4;
+}
+
+.explore-card.tone-mint::after {
+  background: #d9f1e4;
 }
 
 .explore-card:hover {
@@ -491,6 +507,11 @@ onMounted(async () => {
 .tone-peach .card-icon {
   color: #c9803f;
   background: #fff0e0;
+}
+
+.tone-mint .card-icon {
+  color: #2f7d5b;
+  background: #e3f5ec;
 }
 
 .card-kicker {
@@ -620,6 +641,12 @@ a.contact-chip:hover {
   font-weight: 700;
   letter-spacing: 0.08em;
   color: #a18bb9;
+}
+
+@media (max-width: 1080px) {
+  .explore-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 920px) {

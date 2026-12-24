@@ -107,3 +107,33 @@ export interface ProfilePayload {
   quote: string
   quote_author: string
 }
+
+export interface NoteSummary {
+  id: number
+  title: string
+  category: string
+  summary: string
+  tags: string[]
+  attachment_url: string
+  attachment_name: string
+  sort_order: number
+  is_published: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface Note extends NoteSummary {
+  content: string
+}
+
+export interface NotePayload {
+  title: string
+  category: string
+  summary: string
+  content: string
+  tags: string[]
+  attachment_url: string
+  attachment_name: string
+  sort_order: number
+  is_published: boolean
+}

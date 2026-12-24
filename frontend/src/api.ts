@@ -1,6 +1,9 @@
 import type {
   Hobby,
   HobbyPayload,
+  Note,
+  NotePayload,
+  NoteSummary,
   Post,
   PostPayload,
   Profile,
@@ -89,6 +92,8 @@ export const api = {
   getPost: (id: number) => request<Post>(`/api/posts/${id}`),
   getResume: () => request<ResumeData>('/api/resume'),
   getHobbies: () => request<Hobby[]>('/api/hobbies'),
+  getNotes: () => request<NoteSummary[]>('/api/notes'),
+  getNote: (id: number) => request<Note>(`/api/notes/${id}`),
 
   // Auth
   login: (username: string, password: string) =>
@@ -123,6 +128,13 @@ export const api = {
   updateHobby: (id: number, payload: Partial<HobbyPayload>) =>
     request<Hobby>(`/api/admin/hobbies/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
   deleteHobby: (id: number) => request<void>(`/api/admin/hobbies/${id}`, { method: 'DELETE' }),
+
+  adminListNotes: () => request<Note[]>('/api/admin/notes'),
+  createNote: (payload: NotePayload) =>
+    request<Note>('/api/admin/notes', { method: 'POST', body: JSON.stringify(payload) }),
+  updateNote: (id: number, payload: Partial<NotePayload>) =>
+    request<Note>(`/api/admin/notes/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  deleteNote: (id: number) => request<void>(`/api/admin/notes/${id}`, { method: 'DELETE' }),
 
   uploadFile: (file: File) => {
     const form = new FormData()

@@ -1,16 +1,17 @@
 # 我的小小宇宙 · Personal Page
 
-二次元卡片风格的个人主页全栈项目：展示个人介绍、日常记录、面试简历与兴趣档案，并提供单管理员后台维护内容。
+二次元卡片风格的个人主页全栈项目：展示个人介绍、日常记录、学习笔记、面试简历与兴趣档案，并提供单管理员后台维护内容。
 
 技术栈：**Vue 3 + TypeScript + Vite｜FastAPI + SQLAlchemy 2.0｜PostgreSQL｜JWT 单管理员登录｜本地图片存储｜Docker Compose**
 
 ## 功能
 
-- **首页**：头像、昵称、签名、简介、联系方式、引言与三个入口卡片（实时显示内容数量）
+- **首页**：头像、昵称、签名、简介、联系方式、引言与四个入口卡片（实时显示内容数量）
 - **日常记录**：按日期倒序的时间线，支持标签筛选、封面图与详情页；未公开的内容只保存在后台草稿中
+- **学习笔记**：按分类浏览、关键词搜索；详情页把 Markdown 渲染成带代码高亮、表格和图片的排版，支持附 PDF/Word 等附件在线预览或下载
 - **面试简历**：工作经历、项目经历、教育背景时间线 + 技能清单（可选熟练度进度条）；上传 PDF 简历后支持在线预览与下载
 - **兴趣档案**：音乐、游戏、动漫等卡片，支持配图或 Emoji 图标与外部链接
-- **管理后台 `/admin`**：账号密码登录后管理个人资料、日常记录、简历条目、兴趣档案，支持图片与简历 PDF 上传
+- **管理后台 `/admin`**：账号密码登录后管理个人资料、日常记录、学习笔记、简历条目、兴趣档案，支持 Markdown 预览、图片与 PDF 附件上传
 - **响应式布局**：桌面与手机端均已适配
 
 > 首次启动时个人资料与内容均为空白占位，前台会展示默认文案和友好的空状态。登录 `/admin` 后填入昵称、头像、简历、日记与兴趣即可。
@@ -24,24 +25,26 @@ personal_page/
 │   │   ├── main.py          # 应用入口、启动建表、静态文件挂载
 │   │   ├── config.py        # 环境变量配置
 │   │   ├── database.py      # SQLAlchemy 引擎与会话
-│   │   ├── models.py        # Profile / Post / ResumeItem / Hobby
+│   │   ├── models.py        # Profile / Post / Note / ResumeItem / Hobby
 │   │   ├── schemas.py       # Pydantic 请求与响应模型
 │   │   ├── auth.py          # JWT 与管理员校验
-│   │   └── routers/         # auth / profile / posts / resume / hobbies / uploads
+│   │   └── routers/         # auth / profile / posts / notes / resume / hobbies / uploads
 │   ├── Dockerfile
 │   └── requirements.txt
 ├── frontend/                # Vue 3 + TypeScript 前端
 │   ├── src/
-│   │   ├── views/           # 首页、日常记录、简历、兴趣、管理后台
-│   │   ├── admin/           # 后台四个管理面板
+│   │   ├── views/           # 首页、日常记录、学习笔记、简历、兴趣、管理后台
+│   │   ├── admin/           # 后台五个管理面板
 │   │   ├── components/      # 导航、页脚、空状态、图片上传
 │   │   ├── api.ts           # 接口封装
+│   │   ├── markdown.ts      # Markdown 渲染 + 代码高亮 + XSS 过滤
 │   │   ├── router.ts        # 路由
 │   │   └── style.css        # 全局样式
 │   ├── Dockerfile           # 本地开发（Vite dev server）
 │   ├── Dockerfile.prod      # 生产构建（Nginx 托管 + 反向代理）
 │   └── nginx.conf
 ├── deploy/Caddyfile.example # 可选：HTTPS 反向代理示例
+├── scripts/import_notes/    # 本地笔记目录 → 导入资源包（Markdown + 压缩图片）
 ├── uploads/                 # 本地上传图片目录（git 忽略内容）
 ├── docker-compose.yml       # 本地开发编排
 ├── docker-compose.prod.yml  # 生产编排
@@ -125,12 +128,12 @@ Vite 默认把 `/api` 和 `/uploads` 代理到 `http://localhost:8000`，可用�
 
 ## 后台使用说明
 
-- 登录后共有四个标签页：**个人资料 / 日常记录 / 简历 / 兴趣档案**。
+- 登录后共有五个标签页：**个人资料 / 日常记录 / 学习笔记 / 简历 / 兴趣档案**。
 - 图片上传支持 JPG、PNG、GIF、WebP，单张默认最大 5MB（可用 `MAX_UPLOAD_MB` 调整）；文件保存在 `uploads/` 目录，通过 `/uploads/...` 访问。
 - 「个人资料」里可上传简历 PDF（最大 5MB）。保存后简历页会出现完整版 PDF 的在线预览与下载按钮；更新 PDF 后在后台点「保存资料」才会同步到前台。
 - 日常记录取消勾选「立即公开」会保存为草稿，前台列表和详情页都不可见。
 - 简历与兴趣条目通过「排序」数字控制顺序，数字越小越靠前。
-- 前端界面样式暂不支持 Markdown，正文按纯文本渲染并保留换行。
+- 「学习笔记」支持 Markdown 编辑与预览；正文里可用 `## 标题`、代码块、表格，附件支持上传 PDF/图片或填写外链。取消勾选「立即公开」即为草稿。Markdown 渲染使用 `marked` + `highlight.js`，并经 `DOMPurify` 过滤脚本。
 - 管理员账号、密码、JWT 密钥均来自 `.env`，修改后需重启后端容器生效：`docker compose up -d backend`。
 
 ## API 一览
@@ -150,8 +153,12 @@ Vite 默认把 `/api` 和 `/uploads` 代理到 `http://localhost:8000`，可用�
 | GET / POST | `/api/admin/resume-items` | 管理员 | 全部简历条目 / 新建 |
 | PUT / DELETE | `/api/admin/resume-items/{id}` | 管理员 | 更新 / 删除 |
 | GET | `/api/hobbies` | 公开 | 兴趣列表 |
-| GET / POST | `/api/admin/hobbies` | 管理员 | 全部兴趣 / 新建 |
+| GET | `/api/admin/hobbies` | 管理员 | 全部兴趣 |
 | PUT / DELETE | `/api/admin/hobbies/{id}` | 管理员 | 更新 / 删除 |
+| GET | `/api/notes` | 公开 | 已公开的学习笔记列表（不含正文，减小体积） |
+| GET | `/api/notes/{id}` | 公开 | 已公开的笔记详情（含 Markdown 正文） |
+| GET / POST | `/api/admin/notes` | 管理员 | 全部笔记 / 新建笔记 |
+| PUT / DELETE | `/api/admin/notes/{id}` | 管理员 | 更新 / 删除笔记 |
 | POST | `/api/admin/uploads` | 管理员 | 上传图片或 PDF 简历（multipart 字段名 `file`） |
 | DELETE | `/api/admin/uploads/{filename}` | 管理员 | 删除已上传的文件 |
 
@@ -254,6 +261,27 @@ cat backup.sql | docker compose -f docker-compose.prod.yml exec -T db psql -U pe
 # 备份上传图片：直接打包 ./uploads 目录
 tar -czf uploads-backup.tar.gz uploads/
 ```
+
+## 导入本地笔记（可选）
+
+如果本地已经有一批 Markdown 笔记（例如 `D:\文件\笔记`），可以用仓库自带的脚本整理成导入包，再传到服务器入库：
+
+```bash
+# 1. 本机（需要 Python 与 Pillow）：生成 notes.json + 压缩后的图片/附件
+python scripts/import_notes/build_bundle.py --source "D:/文件/笔记" --out .local/notes_bundle
+
+# 2. 传到服务器（图片进入 uploads/notes/，由后端 /uploads 静态托管）
+scp -r .local/notes_bundle/uploads/notes server:~/personal_page/uploads/
+scp .local/notes_bundle/notes.json server:~/notes.json
+
+# 3. 服务器上导入数据库（按 source_path 幂等 upsert，可重复执行）
+sudo docker cp ~/notes.json personal_page-backend-1:/tmp/notes.json
+sudo docker exec -i personal_page-backend-1 python - /tmp/notes.json < backend/scripts/import_notes.py
+```
+
+- 要导入哪些文件、标题、分类、摘要、标签、是否公开，都在 `scripts/import_notes/build_bundle.py` 顶部的 `NOTES` 列表里维护。
+- 脚本会把 Markdown 中的本地图片路径改写为 `/uploads/notes/...`，并把 png/jpg 压缩成 webp（最长边 1600px），GIF/SVG 原样保留。
+- 再次调整笔记后，重新执行上面三步即可覆盖更新对应笔记（按 `source_path` 匹配）。
 
 ## GitHub 管理
 

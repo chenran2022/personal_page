@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from .config import get_settings
 from .database import Base, engine, get_db
-from .routers import auth, hobbies, posts, profile, resume, uploads
+from .routers import auth, hobbies, notes, posts, profile, resume, uploads
 
 settings = get_settings()
 
@@ -56,6 +56,8 @@ app.include_router(resume.public_router)
 app.include_router(resume.admin_router)
 app.include_router(hobbies.public_router)
 app.include_router(hobbies.admin_router)
+app.include_router(notes.public_router)
+app.include_router(notes.admin_router)
 app.include_router(uploads.router)
 
 uploads.upload_root().mkdir(parents=True, exist_ok=True)

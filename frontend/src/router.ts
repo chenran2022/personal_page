@@ -22,6 +22,18 @@ const router = createRouter({
       meta: { title: '日常记录' },
     },
     {
+      path: '/notes',
+      name: 'notes',
+      component: () => import('./views/NotesView.vue'),
+      meta: { title: '学习笔记' },
+    },
+    {
+      path: '/notes/:id',
+      name: 'note-detail',
+      component: () => import('./views/NoteDetailView.vue'),
+      meta: { title: '学习笔记' },
+    },
+    {
       path: '/resume',
       name: 'resume',
       component: () => import('./views/ResumeView.vue'),

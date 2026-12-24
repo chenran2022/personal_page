@@ -88,3 +88,26 @@ class Hobby(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, onupdate=utcnow
     )
+
+
+class Note(Base):
+    """学习笔记。content 存 Markdown 原文，图片可引用 /uploads/notes/... 下的文件。"""
+
+    __tablename__ = "notes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(200))
+    category: Mapped[str] = mapped_column(String(60), default="", index=True)
+    summary: Mapped[str] = mapped_column(String(300), default="")
+    content: Mapped[str] = mapped_column(Text, default="")
+    tags: Mapped[list] = mapped_column(JSON, default=list)
+    attachment_url: Mapped[str] = mapped_column(String(500), default="")
+    attachment_name: Mapped[str] = mapped_column(String(200), default="")
+    # 记录导入来源（相对 D:\文件\笔记 的路径），用于重复导入时更新而不是新建
+    source_path: Mapped[str] = mapped_column(String(500), default="", index=True)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+    is_published: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )

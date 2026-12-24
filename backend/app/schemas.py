@@ -212,5 +212,65 @@ class HobbyOut(BaseModel):
     updated_at: datetime
 
 
+class NoteBase(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    category: str = Field(default="", max_length=60)
+    summary: str = Field(default="", max_length=300)
+    content: str = Field(default="", max_length=2_000_000)
+    tags: list[str] = Field(default_factory=list)
+    attachment_url: str = Field(default="", max_length=500)
+    attachment_name: str = Field(default="", max_length=200)
+    sort_order: int = Field(default=0, ge=-9999, le=9999)
+    is_published: bool = True
+
+    @field_validator("tags")
+    @classmethod
+    def validate_tags(cls, value: list[str]) -> list[str]:
+        return clean_tags(value)
+
+
+class NoteCreate(NoteBase):
+    pass
+
+
+class NoteUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    category: str | None = Field(default=None, max_length=60)
+    summary: str | None = Field(default=None, max_length=300)
+    content: str | None = Field(default=None, max_length=2_000_000)
+    tags: list[str] | None = None
+    attachment_url: str | None = Field(default=None, max_length=500)
+    attachment_name: str | None = Field(default=None, max_length=200)
+    sort_order: int | None = Field(default=None, ge=-9999, le=9999)
+    is_published: bool | None = None
+
+    @field_validator("tags")
+    @classmethod
+    def validate_tags(cls, value: list[str] | None) -> list[str] | None:
+        return clean_tags(value) if value is not None else value
+
+
+class NoteSummaryOut(BaseModel):
+    """列表用：不带正文，减小响应体积。"""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    title: str
+    category: str
+    summary: str
+    tags: list[str]
+    attachment_url: str
+    attachment_name: str
+    sort_order: int
+    is_published: bool
+    created_at: datetime
+    updated_at: datetime
+
+
+class NoteOut(NoteSummaryOut):
+    content: str
+
+
 class UploadOut(BaseModel):
     url: str

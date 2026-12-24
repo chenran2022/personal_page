@@ -1,17 +1,19 @@
 <script setup lang="ts">
 import { markRaw, onBeforeUnmount, onMounted, ref } from 'vue'
 import AdminHobbies from '../admin/AdminHobbies.vue'
+import AdminNotes from '../admin/AdminNotes.vue'
 import AdminPosts from '../admin/AdminPosts.vue'
 import AdminProfile from '../admin/AdminProfile.vue'
 import AdminResume from '../admin/AdminResume.vue'
 import { api, getToken, setToken } from '../api'
 import '../admin.css'
 
-type TabKey = 'profile' | 'posts' | 'resume' | 'hobbies'
+type TabKey = 'profile' | 'posts' | 'notes' | 'resume' | 'hobbies'
 
 const tabs: { key: TabKey; label: string; icon: string }[] = [
   { key: 'profile', label: '个人资料', icon: '✦' },
   { key: 'posts', label: '日常记录', icon: '✎' },
+  { key: 'notes', label: '学习笔记', icon: '▤' },
   { key: 'resume', label: '简历', icon: '▣' },
   { key: 'hobbies', label: '兴趣档案', icon: '♫' },
 ]
@@ -19,6 +21,7 @@ const tabs: { key: TabKey; label: string; icon: string }[] = [
 const tabComponents = {
   profile: markRaw(AdminProfile),
   posts: markRaw(AdminPosts),
+  notes: markRaw(AdminNotes),
   resume: markRaw(AdminResume),
   hobbies: markRaw(AdminHobbies),
 }
@@ -98,7 +101,7 @@ function logout() {
           <h1>内容管理</h1>
         </div>
       </div>
-      <p class="login-sub">登录后可以更新个人资料、日常记录、简历和兴趣档案。</p>
+      <p class="login-sub">登录后可以更新个人资料、日常记录、学习笔记、简历和兴趣档案。</p>
 
       <form class="form-grid" @submit.prevent="submitLogin">
         <label class="field">

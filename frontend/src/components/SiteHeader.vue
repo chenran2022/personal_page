@@ -6,6 +6,7 @@ const route = useRoute()
 const links = [
   { to: '/', label: '首页' },
   { to: '/diary', label: '日常记录' },
+  { to: '/notes', label: '学习笔记' },
   { to: '/resume', label: '面试简历' },
   { to: '/hobbies', label: '兴趣档案' },
 ]
