@@ -158,7 +158,8 @@ Vite 默认把 `/api` 和 `/uploads` 代理到 `http://localhost:8000`，可用�
 
 ## 部署到自己的服务器
 
-目标环境：一台可访问的 Linux 服务器（安装 Docker 与 Docker Compose 插件），并已把域名解析到该服务器（可选，用于 HTTPS）。
+目标环境：一台可访问的 Linux 服务器（安装 Docker 与 Docker Compose 插件）。
+本文档以项目实际使用的域名 `https://shadows233.dpdns.org` 为例；换成自己的域名时，把域名替换掉即可。
 
 ```bash
 # 1. 拉取代码
@@ -189,9 +190,51 @@ curl http://127.0.0.1:${WEB_PORT:-80}/api/health
 - 前端使用 `Dockerfile.prod` 多阶段构建，支持前端路由回退（直接访问 `/diary/1`、`/admin` 不会 404）。
 - 数据库数据保存在 Docker 卷 `postgres_data_prod`，上传图片保存在服务器的 `./uploads` 目录，升级或重建容器不会丢失内容。
 
-### 启用 HTTPS（可选）
+### 使用域名上线并启用 HTTPS（shadows233.dpdns.org）
 
-推荐在宿主机用 Caddy 自动申请证书：先在上面的 `.env` 里设置 `WEB_PORT=8080` 并启动容器，然后参考 `deploy/Caddyfile.example`，把域名替换成自己的域名即可。也可以沿用服务器上已有的 Nginx + Certbot，反向代理到 `127.0.0.1:8080`。
+生产环境不需要在 `.env` 里配置域名：浏览器访问 `https://shadows233.dpdns.org` 时，页面、`/api`、`/uploads` 都走同一个 Nginx 入口，属于同源请求，前端代码里写的是相对路径 `/api/...`。
+
+**第 1 步：把域名解析到服务器**
+
+在域名服务商（如 dpdns.org 的管理面板）添加一条 DNS 记录：
+
+| 记录类型 | 主机记录 | 记录值 |
+|---|---|---|
+| A | `shadows233`（即 `shadows233.dpdns.org`） | 你服务器的公网 IP |
+
+服务器安全组 / 防火墙需要放行：`22`（SSH）、`80`（HTTP / 申请证书）、`443`（HTTPS）。
+在任意电脑上执行 `nslookup shadows233.dpdns.org`，能看到你的服务器 IP 才算生效（一般几分钟到几十分钟）。
+
+**第 2 步：启动生产容器（只监听本机 8080，由 Caddy 对外提供 HTTPS）**
+
+```bash
+# 在项目根目录的 .env 中设置
+#   WEB_PORT=8080
+# 然后启动
+docker compose -f docker-compose.prod.yml up -d --build
+curl http://127.0.0.1:8080/api/health   # 确认容器本身正常
+```
+
+**第 3 步：安装 Caddy 并反向代理**
+
+```bash
+# Ubuntu / Debian
+sudo apt update && sudo apt install -y caddy
+
+# 用项目里的示例配置（已写好 shadows233.dpdns.org）
+sudo cp deploy/Caddyfile.example /etc/caddy/Caddyfile
+sudo systemctl reload caddy
+
+# 检查
+curl -I https://shadows233.dpdns.org
+curl https://shadows233.dpdns.org/api/health
+```
+
+Caddy 会自动通过 Let's Encrypt 申请证书并在到期前续期。如果 `curl -I` 长时间超时或报证书错误，优先检查：DNS 是否已解析到本机公网 IP、安全组是否放行 80/443、云服务器是否封禁 80/443（部分国内云主机需备案后才能开放）。
+
+也可以沿用服务器上已有的 Nginx + Certbot，把 80/443 反向代理到 `127.0.0.1:8080`，作用与 Caddy 相同。
+
+> 换成自己的域名时：修改 `deploy/Caddyfile.example` 里的站点地址（或 `/etc/caddy/Caddyfile`），确保 DNS 已指向本服务器即可。
 
 ### 更新与备份
 

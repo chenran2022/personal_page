@@ -1,8 +1,20 @@
-# 示例：在你的服务器上用 Caddy 为站点提供 HTTPS（需要已解析到服务器的域名）
-# 使用方法：把下面的 example.com 换成你的域名，保存为 Caddyfile 后运行 caddy reload
-# 前提：docker-compose.prod.yml 中通过 WEB_PORT=8080 让容器监听本机 8080 端口
+# 用 Caddy 为 https://shadows233.dpdns.org 自动申请并续期 HTTPS 证书，
+# 并把请求反向代理到 Docker 生产编排暴露的本机 8080 端口。
+#
+# 前提：
+#   1. 在域名服务商处为 shadows233.dpdns.org 添加 A 记录，指向本服务器公网 IP；
+#      服务器安全组 / 防火墙放行 TCP 80 和 443（Caddy 申请证书需要 80）。
+#   2. 项目根目录 .env 中设置 WEB_PORT=8080，且已执行：
+#        docker compose -f docker-compose.prod.yml up -d --build
+#   3. 服务器已安装 Caddy（Ubuntu/Debian：sudo apt install caddy）。
+#
+# 使用方法：
+#   把本文件复制为 /etc/caddy/Caddyfile，然后执行：
+#     sudo systemctl reload caddy
+#   访问 https://shadows233.dpdns.org 即可。
+#   如果之后换成别的域名，只需替换下面的站点地址。
 
-example.com {
-    encode gzip
+shadows233.dpdns.org {
+    encode gzip zstd
     reverse_proxy 127.0.0.1:8080
 }
