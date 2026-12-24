@@ -35,7 +35,7 @@ const contacts = computed(() => {
   return items
 })
 
-const displayName = computed(() => profile.value?.name?.trim() || '你的昵称')
+const displayName = computed(() => profile.value?.name?.trim() || '陈冉')
 const tagline = computed(() => profile.value?.tagline?.trim() || '')
 
 function itemTags(item: ResumeItem): string[] {

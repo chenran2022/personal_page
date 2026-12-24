@@ -9,7 +9,7 @@ const posts = ref<Post[]>([])
 const resume = ref<ResumeData | null>(null)
 const hobbies = ref<Hobby[]>([])
 
-const displayName = computed(() => profile.value?.name?.trim() || '你的昵称')
+const displayName = computed(() => profile.value?.name?.trim() || '陈冉')
 const tagline = computed(() => profile.value?.tagline?.trim() || '记录生活，探索兴趣，持续创造。')
 const bio = computed(
   () => profile.value?.bio?.trim() || '这里将展示你的个人介绍、日常记录和作品。',
