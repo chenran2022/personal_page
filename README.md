@@ -55,8 +55,9 @@ personal_page/
 ```bash
 # 1. 准备环境变量（已有 .env 可跳过）
 cp .env.example .env
-# 修改 .env 中的 POSTGRES_PASSWORD、ADMIN_PASSWORD、JWT_SECRET
+# 修改 .env 中的 POSTGRES_PASSWORD、ADMIN_USERNAME、ADMIN_PASSWORD、JWT_SECRET
 # 注意本地开发时 DATABASE_URL 中的密码要与 POSTGRES_PASSWORD 一致
+# 代码里不保存任何真实账号密码；带 change-me 等示例占位符的值会在启动时报错
 
 # 2. 构建并启动
 docker compose up -d --build
@@ -196,6 +197,8 @@ tar -czf uploads-backup.tar.gz uploads/
 ## 常见问题
 
 - **后台登录提示用户名或密码错误**：检查 `.env` 的 `ADMIN_USERNAME` / `ADMIN_PASSWORD`，修改后执行 `docker compose up -d backend` 让容器重新读取环境变量。
+- **后端启动报 `database_url / admin_username / admin_password / jwt_secret 未配置真实值`**：说明 `.env` 缺少对应项，或仍在使用 `change-me`、`replace-with-a-long-random-string` 等示例占位符。真实值只写在 `.env`，`config.py` 不设默认凭据。
+- **`.env` 会不会被提交**：不会，`.gitignore` 已忽略 `.env`，仓库里只有 `.env.example` 模板。
 - **页面刷新后 404**：生产环境请使用 `docker-compose.prod.yml`（Nginx 已配置路由回退），不要直接暴露 Vite dev server。
 - **上传图片后前台看不到**：确认 `uploads/` 目录已挂载到后端容器，且图片地址以 `/uploads/` 开头。
 - **修改数据库表结构**：当前版本在启动时自动创建缺失的表，尚未接入 Alembic 迁移；如后续需要修改已有表结构，请先备份数据库。
