@@ -101,7 +101,7 @@ onMounted(async () => {
         </div>
       </div>
 
-      <div class="hero-art" aria-hidden="true">
+      <div class="hero-art" :class="{ 'is-empty': !profile?.avatar_url }" aria-hidden="true">
         <div class="blob-shadow"></div>
         <div class="avatar-blob">
           <img v-if="profile?.avatar_url" :src="profile.avatar_url" :alt="`${displayName} 的头像`" />

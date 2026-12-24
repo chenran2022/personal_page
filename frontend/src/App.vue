@@ -6,10 +6,11 @@ import SiteHeader from './components/SiteHeader.vue'
 
 const route = useRoute()
 const isAdmin = computed(() => route.meta.admin === true)
+const isHome = computed(() => route.name === 'home')
 </script>
 
 <template>
-  <div class="app-shell">
+  <div class="app-shell" :class="{ 'is-home': isHome }">
     <SiteHeader v-if="!isAdmin" />
     <router-view v-slot="{ Component }">
       <transition name="page" mode="out-in">

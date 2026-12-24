@@ -86,6 +86,57 @@ p {
   padding-top: 8px;
 }
 
+/* ---------- Home background ---------- */
+.app-shell.is-home {
+  position: relative;
+  min-height: 100vh;
+  background-color: transparent;
+}
+
+.app-shell.is-home::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(255, 250, 245, 0) 0%,
+      rgba(255, 250, 245, 0) 52%,
+      rgba(255, 250, 245, 0.55) 76%,
+      rgba(255, 250, 245, 0.9) 100%
+    ),
+    linear-gradient(
+      95deg,
+      rgba(255, 250, 245, 0.93) 0%,
+      rgba(255, 250, 245, 0.86) 20%,
+      rgba(255, 250, 245, 0.56) 38%,
+      rgba(255, 250, 245, 0.16) 56%,
+      rgba(255, 250, 245, 0) 72%
+    ),
+    url('/images/home-bg.webp');
+  background-position: center, center, center 32%;
+  background-size: cover, cover, cover;
+  background-repeat: no-repeat;
+}
+
+/* 首页没有上传头像时，直接露出背景插画，不显示占位色块 */
+.app-shell.is-home .hero-art.is-empty .blob-shadow,
+.app-shell.is-home .hero-art.is-empty .avatar-blob {
+  display: none;
+}
+
+/* 首页右侧的提示文字落在插画上，加一层浅色底衬保证可读 */
+.app-shell.is-home .section-note {
+  color: var(--ink-soft);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 250, 245, 0.86);
+  backdrop-filter: blur(6px);
+}
+
 /* ---------- Header ---------- */
 .site-header {
   position: sticky;
@@ -523,6 +574,19 @@ p {
 }
 
 @media (max-width: 720px) {
+  .app-shell.is-home::before {
+    background-image:
+      linear-gradient(
+        180deg,
+        rgba(255, 250, 245, 0.1) 0%,
+        rgba(255, 250, 245, 0.38) 30%,
+        rgba(255, 250, 245, 0.82) 54%,
+        rgba(255, 250, 245, 0.94) 100%
+      ),
+      url('/images/home-bg.webp');
+    background-position: center, center 30%;
+  }
+
   .container {
     width: min(1120px, 100% - 32px);
   }
