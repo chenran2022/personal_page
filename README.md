@@ -55,9 +55,10 @@ personal_page/
 ```bash
 # 1. 准备环境变量（已有 .env 可跳过）
 cp .env.example .env
-# 修改 .env 中的 POSTGRES_PASSWORD、ADMIN_USERNAME、ADMIN_PASSWORD、JWT_SECRET
-# 注意本地开发时 DATABASE_URL 中的密码要与 POSTGRES_PASSWORD 一致
-# 代码里不保存任何真实账号密码；带 change-me 等示例占位符的值会在启动时报错
+# 必填：POSTGRES_PASSWORD、ADMIN_USERNAME、ADMIN_PASSWORD、JWT_SECRET
+# 可选：JWT_EXPIRE_HOURS、CORS_ORIGINS、MAX_UPLOAD_MB、WEB_PORT
+# DATABASE_URL 由 compose 根据 POSTGRES_* 自动拼接，不需要手写
+# 代码里不保存任何真实账号密码；仍是 change-me 等示例占位符会在启动时报错
 
 # 2. 构建并启动
 docker compose up -d --build
@@ -81,9 +82,28 @@ docker compose down          # 停止并删除容器（数据库数据仍保留�
 docker compose down -v       # 连同数据库数据一起清空（慎用，不可恢复）
 ```
 
+### 环境变量说明
+
+完整模板和注释见 `.env.example`，前端变量见 `frontend/.env.example`。
+
+| 变量 | 是否必填 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `POSTGRES_DB` / `POSTGRES_USER` | 否 | `personal_page` / `personal` | 数据库名与用户名 |
+| `POSTGRES_PASSWORD` | **是** | — | 数据库密码，建议只用字母数字（会拼进 `DATABASE_URL`） |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | **是** | — | 后台登录账号密码 |
+| `JWT_SECRET` | **是** | — | 登录令牌签名密钥，用 `openssl rand -hex 32` 生成 |
+| `JWT_EXPIRE_HOURS` | 否 | `12` | 登录状态有效小时数 |
+| `CORS_ORIGINS` | 否 | `http://localhost:5173` | 允许跨域访问 API 的来源，逗号分隔 |
+| `MAX_UPLOAD_MB` | 否 | `5` | 单张图片上限（MB） |
+| `WEB_PORT` | 否 | `80` | 生产编排对外端口，前面有 HTTPS 反代时用 `8080` |
+| `VITE_PROXY_TARGET` | 否 | `http://backend:8000` | 仅前端开发容器：Vite 代理到后端的地址 |
+| `VITE_API_BASE` | 否 | 空（同源相对路径） | 仅前端构建：前后端不同域时的 API 地址 |
+
+`DATABASE_URL`、`UPLOAD_DIR` 由 compose 自动注入，不需要写进 `.env`。`.env` 和 `.env.local` 已被 `.gitignore`、`.dockerignore` 排除，不会提交也不会打进镜像。
+
 ## 不使用 Docker 的本地开发（可选）
 
-需要本机已有 PostgreSQL，并在项目根目录准备好 `.env`（`DATABASE_URL` 的主机名改为 `localhost`）。
+需要本机已有 PostgreSQL，并在项目根目录准备好 `.env`（其余变量会被后端自动读取；本地直连数据库时还需额外设置 `DATABASE_URL`，主机名指向 `localhost`）。
 
 ```bash
 # 后端
@@ -148,10 +168,11 @@ cd personal_page
 cp .env.example .env
 # 修改为强密码：
 #   POSTGRES_PASSWORD=...       数据库密码（建议只使用字母数字）
-#   ADMIN_PASSWORD=...          后台登录密码
+#   ADMIN_USERNAME / ADMIN_PASSWORD   后台登录账号密码
 #   JWT_SECRET=...              执行 openssl rand -hex 32 生成
 #   WEB_PORT=80                 对外端口；若前面还有 Caddy/Nginx 反代可改为 8080
 #   注意：生产编排会根据 POSTGRES_* 自行拼接 DATABASE_URL，无需手动维护
+#   其余可选项（JWT_EXPIRE_HOURS、MAX_UPLOAD_MB）见 .env.example 注释
 
 # 3. 构建并启动（生产模式：Nginx 托管前端静态文件，并反向代理 /api 与 /uploads）
 docker compose -f docker-compose.prod.yml up -d --build
