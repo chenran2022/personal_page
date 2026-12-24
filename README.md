@@ -1,16 +1,201 @@
-# Personal Page
+# 我的小小宇宙 · Personal Page
 
-个人主页全栈项目，采用 Vue 3 + FastAPI + PostgreSQL 架构，视觉方向参考个人主页与二次元卡片式布局。
+二次元卡片风格的个人主页全栈项目：展示个人介绍、日常记录、面试简历与兴趣档案，并提供单管理员后台维护内容。
 
-## 本地运行
+技术栈：**Vue 3 + TypeScript + Vite｜FastAPI + SQLAlchemy 2.0｜PostgreSQL｜JWT 单管理员登录｜本地图片存储｜Docker Compose**
 
-1. 复制 `.env.example` 为 `.env` 并修改管理员密码。
-2. 执行 `docker compose up --build`。
-3. 前端访问 `http://localhost:5173`，API 文档访问 `http://localhost:8000/docs`。
+## 功能
 
-## 目录
+- **首页**：头像、昵称、签名、简介、联系方式、引言与三个入口卡片（实时显示内容数量）
+- **日常记录**：按日期倒序的时间线，支持标签筛选、封面图与详情页；未公开的内容只保存在后台草稿中
+- **面试简历**：工作经历、项目经历、教育背景时间线 + 技能清单（可选熟练度进度条）
+- **兴趣档案**：音乐、游戏、动漫等卡片，支持配图或 Emoji 图标与外部链接
+- **管理后台 `/admin`**：账号密码登录后管理个人资料、日常记录、简历条目、兴趣档案，支持图片上传
+- **响应式布局**：桌面与手机端均已适配
 
-- `frontend` Vue 3 前端
-- `backend` FastAPI 后端
-- `uploads` 本地图片存储目录
+> 首次启动时个人资料与内容均为空白占位，前台会展示默认文案和友好的空状态。登录 `/admin` 后填入昵称、头像、简历、日记与兴趣即可。
 
+## 目录结构
+
+```text
+personal_page/
+├── backend/                 # FastAPI 后端
+│   ├── app/
+│   │   ├── main.py          # 应用入口、启动建表、静态文件挂载
+│   │   ├── config.py        # 环境变量配置
+│   │   ├── database.py      # SQLAlchemy 引擎与会话
+│   │   ├── models.py        # Profile / Post / ResumeItem / Hobby
+│   │   ├── schemas.py       # Pydantic 请求与响应模型
+│   │   ├── auth.py          # JWT 与管理员校验
+│   │   └── routers/         # auth / profile / posts / resume / hobbies / uploads
+│   ├── Dockerfile
+│   └── requirements.txt
+├── frontend/                # Vue 3 + TypeScript 前端
+│   ├── src/
+│   │   ├── views/           # 首页、日常记录、简历、兴趣、管理后台
+│   │   ├── admin/           # 后台四个管理面板
+│   │   ├── components/      # 导航、页脚、空状态、图片上传
+│   │   ├── api.ts           # 接口封装
+│   │   ├── router.ts        # 路由
+│   │   └── style.css        # 全局样式
+│   ├── Dockerfile           # 本地开发（Vite dev server）
+│   ├── Dockerfile.prod      # 生产构建（Nginx 托管 + 反向代理）
+│   └── nginx.conf
+├── deploy/Caddyfile.example # 可选：HTTPS 反向代理示例
+├── uploads/                 # 本地上传图片目录（git 忽略内容）
+├── docker-compose.yml       # 本地开发编排
+├── docker-compose.prod.yml  # 生产编排
+└── .env.example
+```
+
+## 本地运行（Docker）
+
+前置：已安装并启动 Docker Desktop（容器使用 Linux 模式）。
+
+```bash
+# 1. 准备环境变量（已有 .env 可跳过）
+cp .env.example .env
+# 修改 .env 中的 POSTGRES_PASSWORD、ADMIN_PASSWORD、JWT_SECRET
+# 注意本地开发时 DATABASE_URL 中的密码要与 POSTGRES_PASSWORD 一致
+
+# 2. 构建并启动
+docker compose up -d --build
+
+# 3. 查看运行状态与日志
+docker compose ps
+docker compose logs -f backend
+```
+
+- 前台：<http://localhost:5173>
+- 管理后台：<http://localhost:5173/admin>（使用 `.env` 中的 `ADMIN_USERNAME` / `ADMIN_PASSWORD` 登录）
+- API 文档：<http://localhost:8000/docs>
+
+本地开发时前端代码以卷挂载方式热更新；如果修改了 `package.json` 或依赖，执行 `docker compose up -d --build frontend` 重建镜像。
+
+常见命令：
+
+```bash
+docker compose stop          # 停止但保留数据
+docker compose down          # 停止并删除容器（数据库数据仍保留在卷中）
+docker compose down -v       # 连同数据库数据一起清空（慎用，不可恢复）
+```
+
+## 不使用 Docker 的本地开发（可选）
+
+需要本机已有 PostgreSQL，并在项目根目录准备好 `.env`（`DATABASE_URL` 的主机名改为 `localhost`）。
+
+```bash
+# 后端
+cd backend
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+set DATABASE_URL=postgresql+psycopg://personal:你的密码@localhost:5432/personal_page   # PowerShell 用 $env:DATABASE_URL="..."
+uvicorn app.main:app --reload --port 8000
+
+# 前端（新终端）
+cd frontend
+npm install
+npm run dev
+```
+
+Vite 默认把 `/api` 和 `/uploads` 代理到 `http://localhost:8000`，可用环境变量 `VITE_PROXY_TARGET` 覆盖。`npm run build` 会先执行 `vue-tsc` 类型检查再构建。
+
+## 后台使用说明
+
+- 登录后共有四个标签页：**个人资料 / 日常记录 / 简历 / 兴趣档案**。
+- 图片上传支持 JPG、PNG、GIF、WebP，单张默认最大 5MB（可用 `MAX_UPLOAD_MB` 调整）；文件保存在 `uploads/` 目录，通过 `/uploads/...` 访问。
+- 日常记录取消勾选「立即公开」会保存为草稿，前台列表和详情页都不可见。
+- 简历与兴趣条目通过「排序」数字控制顺序，数字越小越靠前。
+- 前端界面样式暂不支持 Markdown，正文按纯文本渲染并保留换行。
+- 管理员账号、密码、JWT 密钥均来自 `.env`，修改后需重启后端容器生效：`docker compose up -d backend`。
+
+## API 一览
+
+| 方法 | 路径 | 权限 | 说明 |
+| --- | --- | --- | --- |
+| GET | `/api/health` | 公开 | 健康检查（含数据库连通性） |
+| POST | `/api/auth/login` | 公开 | 管理员登录，返回 JWT |
+| GET | `/api/auth/me` | 管理员 | 当前登录管理员 |
+| GET | `/api/profile` | 公开 | 个人资料 |
+| PUT | `/api/admin/profile` | 管理员 | 更新个人资料 |
+| GET | `/api/posts` | 公开 | 已公开的日常记录，支持 `?tag=标签` 筛选 |
+| GET | `/api/posts/{id}` | 公开 | 已公开的记录详情 |
+| GET / POST | `/api/admin/posts` | 管理员 | 全部记录 / 新建记录 |
+| PUT / DELETE | `/api/admin/posts/{id}` | 管理员 | 更新 / 删除记录 |
+| GET | `/api/resume` | 公开 | 按 `experience / education / project / skill` 分组的简历 |
+| GET / POST | `/api/admin/resume-items` | 管理员 | 全部简历条目 / 新建 |
+| PUT / DELETE | `/api/admin/resume-items/{id}` | 管理员 | 更新 / 删除 |
+| GET | `/api/hobbies` | 公开 | 兴趣列表 |
+| GET / POST | `/api/admin/hobbies` | 管理员 | 全部兴趣 / 新建 |
+| PUT / DELETE | `/api/admin/hobbies/{id}` | 管理员 | 更新 / 删除 |
+| POST | `/api/admin/uploads` | 管理员 | 上传图片（multipart 字段名 `file`） |
+| DELETE | `/api/admin/uploads/{filename}` | 管理员 | 删除已上传图片 |
+
+除登录与公开接口外，请求头需携带 `Authorization: Bearer <token>`。
+
+## 部署到自己的服务器
+
+目标环境：一台可访问的 Linux 服务器（安装 Docker 与 Docker Compose 插件），并已把域名解析到该服务器（可选，用于 HTTPS）。
+
+```bash
+# 1. 拉取代码
+git clone https://github.com/chenran2022/personal_page.git
+cd personal_page
+
+# 2. 配置生产环境变量
+cp .env.example .env
+# 修改为强密码：
+#   POSTGRES_PASSWORD=...       数据库密码（建议只使用字母数字）
+#   ADMIN_PASSWORD=...          后台登录密码
+#   JWT_SECRET=...              执行 openssl rand -hex 32 生成
+#   WEB_PORT=80                 对外端口；若前面还有 Caddy/Nginx 反代可改为 8080
+#   注意：生产编排会根据 POSTGRES_* 自行拼接 DATABASE_URL，无需手动维护
+
+# 3. 构建并启动（生产模式：Nginx 托管前端静态文件，并反向代理 /api 与 /uploads）
+docker compose -f docker-compose.prod.yml up -d --build
+
+# 4. 检查
+docker compose -f docker-compose.prod.yml ps
+curl http://127.0.0.1:${WEB_PORT:-80}/api/health
+```
+
+生产编排说明：
+
+- 只有前端 Nginx 对外暴露端口，PostgreSQL 与 FastAPI 仅在容器网络内可见，`/api`、`/uploads` 由 Nginx 转发到后端。
+- 前端使用 `Dockerfile.prod` 多阶段构建，支持前端路由回退（直接访问 `/diary/1`、`/admin` 不会 404）。
+- 数据库数据保存在 Docker 卷 `postgres_data_prod`，上传图片保存在服务器的 `./uploads` 目录，升级或重建容器不会丢失内容。
+
+### 启用 HTTPS（可选）
+
+推荐在宿主机用 Caddy 自动申请证书：先在上面的 `.env` 里设置 `WEB_PORT=8080` 并启动容器，然后参考 `deploy/Caddyfile.example`，把域名替换成自己的域名即可。也可以沿用服务器上已有的 Nginx + Certbot，反向代理到 `127.0.0.1:8080`。
+
+### 更新与备份
+
+```bash
+# 更新代码
+git pull
+docker compose -f docker-compose.prod.yml up -d --build
+
+# 备份数据库
+docker compose -f docker-compose.prod.yml exec -T db pg_dump -U personal personal_page > backup.sql
+
+# 恢复数据库
+cat backup.sql | docker compose -f docker-compose.prod.yml exec -T db psql -U personal -d personal_page
+
+# 备份上传图片：直接打包 ./uploads 目录
+tar -czf uploads-backup.tar.gz uploads/
+```
+
+## GitHub 管理
+
+- `.env`、`uploads/` 内的上传文件、`node_modules/` 等已在 `.gitignore` 中忽略，不会提交。
+- 首次推送：`git push -u origin main`；之后日常提交 `git add . && git commit -m "..." && git push`。
+- 本仓库 `origin` 指向 `https://github.com/chenran2022/personal_page.git`。
+
+## 常见问题
+
+- **后台登录提示用户名或密码错误**：检查 `.env` 的 `ADMIN_USERNAME` / `ADMIN_PASSWORD`，修改后执行 `docker compose up -d backend` 让容器重新读取环境变量。
+- **页面刷新后 404**：生产环境请使用 `docker-compose.prod.yml`（Nginx 已配置路由回退），不要直接暴露 Vite dev server。
+- **上传图片后前台看不到**：确认 `uploads/` 目录已挂载到后端容器，且图片地址以 `/uploads/` 开头。
+- **修改数据库表结构**：当前版本在启动时自动创建缺失的表，尚未接入 Alembic 迁移；如后续需要修改已有表结构，请先备份数据库。

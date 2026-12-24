@@ -1,0 +1,8 @@
+# 示例：在你的服务器上用 Caddy 为站点提供 HTTPS（需要已解析到服务器的域名）
+# 使用方法：把下面的 example.com 换成你的域名，保存为 Caddyfile 后运行 caddy reload
+# 前提：docker-compose.prod.yml 中通过 WEB_PORT=8080 让容器监听本机 8080 端口
+
+example.com {
+    encode gzip
+    reverse_proxy 127.0.0.1:8080
+}

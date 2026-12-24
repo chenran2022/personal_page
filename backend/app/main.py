@@ -1,28 +1,79 @@
-import os
-from datetime import datetime, timedelta, timezone
-from fastapi import FastAPI, HTTPException
+import time
+from contextlib import asynccontextmanager
+
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from jose import jwt
-from pydantic import BaseModel
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from sqlalchemy import text
+from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import Session
 
-app = FastAPI(title="Personal Page API", version="0.1.0")
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+from .config import get_settings
+from .database import Base, engine, get_db
+from .routers import auth, hobbies, posts, profile, resume, uploads
 
-class LoginRequest(BaseModel):
-    username: str
-    password: str
+settings = get_settings()
 
-@app.get("/api/health")
-def health():
-    return {"status": "ok", "service": "personal-page-api"}
 
-@app.get("/api/profile")
-def profile():
-    return {"name": "你的昵称", "tagline": "记录生活，探索兴趣，持续创造。", "bio": "这里将展示你的个人介绍、日常记录和作品。"}
+def wait_for_database(max_attempts: int = 30, delay_seconds: float = 1.0) -> None:
+    last_error: Exception | None = None
+    for _ in range(max_attempts):
+        try:
+            with engine.connect() as conn:
+                conn.execute(text("SELECT 1"))
+            return
+        except OperationalError as exc:
+            last_error = exc
+            time.sleep(delay_seconds)
+    raise RuntimeError("无法连接数据库") from last_error
 
-@app.post("/api/auth/login")
-def login(payload: LoginRequest):
-    if payload.username != os.getenv("ADMIN_USERNAME", "admin") or payload.password != os.getenv("ADMIN_PASSWORD", "change-me"):
-        raise HTTPException(status_code=401, detail="用户名或密码错误")
-    token = jwt.encode({"sub": payload.username, "exp": datetime.now(timezone.utc) + timedelta(hours=8)}, os.getenv("JWT_SECRET", "dev-secret"), algorithm="HS256")
-    return {"access_token": token, "token_type": "bearer"}
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    wait_for_database()
+    Base.metadata.create_all(bind=engine)
+    uploads.upload_root().mkdir(parents=True, exist_ok=True)
+    yield
+
+
+app = FastAPI(title="Personal Page API", version="1.0.0", lifespan=lifespan)
+
+cors_origins = [origin.strip() for origin in settings.cors_origins.split(",") if origin.strip()]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(auth.router)
+app.include_router(profile.router)
+app.include_router(posts.public_router)
+app.include_router(posts.admin_router)
+app.include_router(resume.public_router)
+app.include_router(resume.admin_router)
+app.include_router(hobbies.public_router)
+app.include_router(hobbies.admin_router)
+app.include_router(uploads.router)
+
+uploads.upload_root().mkdir(parents=True, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=str(uploads.upload_root())), name="uploads")
+
+
+@app.get("/api/health", tags=["system"])
+def health(db: Session = Depends(get_db)):
+    try:
+        db.execute(text("SELECT 1"))
+    except Exception:
+        return JSONResponse(
+            status_code=503,
+            content={"status": "error", "service": "personal-page-api", "database": "unavailable"},
+        )
+    return {"status": "ok", "service": "personal-page-api", "database": "ok"}
+
+
+@app.get("/", tags=["system"])
+def root():
+    return {"name": "Personal Page API", "docs": "/docs", "health": "/api/health"}
