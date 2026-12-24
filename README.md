@@ -95,7 +95,8 @@ docker compose down -v       # 连同数据库数据一起清空（慎用，不�
 | `JWT_EXPIRE_HOURS` | 否 | `12` | 登录状态有效小时数 |
 | `CORS_ORIGINS` | 否 | `http://localhost:5173` | 允许跨域访问 API 的来源，逗号分隔 |
 | `MAX_UPLOAD_MB` | 否 | `5` | 单张图片上限（MB） |
-| `WEB_PORT` | 否 | `80` | 生产编排对外端口，前面有 HTTPS 反代时用 `8080` |
+| `WEB_PORT` | 否 | `8080` | 生产编排前端容器映射到宿主机的端口，Caddy / Nginx 反代到 `127.0.0.1:${WEB_PORT}` |
+| `WEB_BIND` | 否 | `127.0.0.1` | 生产编排前端端口绑定的地址：默认仅本机可访问（由 Caddy 对外提供 HTTPS）；不使用反代、直接对外提供 HTTP 时设为 `0.0.0.0` 并配合 `WEB_PORT=80` |
 | `VITE_PROXY_TARGET` | 否 | `http://backend:8000` | 仅前端开发容器：Vite 代理到后端的地址 |
 | `VITE_API_BASE` | 否 | 空（同源相对路径） | 仅前端构建：前后端不同域时的 API 地址 |
 
@@ -172,7 +173,8 @@ cp .env.example .env
 #   POSTGRES_PASSWORD=...       数据库密码（建议只使用字母数字）
 #   ADMIN_USERNAME / ADMIN_PASSWORD   后台登录账号密码
 #   JWT_SECRET=...              执行 openssl rand -hex 32 生成
-#   WEB_PORT=80                 对外端口；若前面还有 Caddy/Nginx 反代可改为 8080
+#   WEB_PORT=8080              前端容器映射到宿主机的端口（默认仅绑定 127.0.0.1，由 Caddy 反代）
+#   WEB_BIND=127.0.0.1         默认只允许本机访问；若不用反代、直接对外提供 HTTP，设为 0.0.0.0 且 WEB_PORT=80
 #   注意：生产编排会根据 POSTGRES_* 自行拼接 DATABASE_URL，无需手动维护
 #   其余可选项（JWT_EXPIRE_HOURS、MAX_UPLOAD_MB）见 .env.example 注释
 
@@ -181,7 +183,7 @@ docker compose -f docker-compose.prod.yml up -d --build
 
 # 4. 检查
 docker compose -f docker-compose.prod.yml ps
-curl http://127.0.0.1:${WEB_PORT:-80}/api/health
+curl http://127.0.0.1:${WEB_PORT:-8080}/api/health
 ```
 
 生产编排说明：
